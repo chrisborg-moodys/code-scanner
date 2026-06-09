@@ -36,7 +36,9 @@ async function main() {
   }
 
   const threshold = Number(argv['complexity-threshold']) || 10;
-  const exclude = argv.exclude ? argv.exclude.split(',').map(s => s.trim()) : [];
+  const exclude = argv.exclude
+    ? (Array.isArray(argv.exclude) ? argv.exclude.flatMap(e => e.split(',')) : argv.exclude.split(',')).map(s => s.trim())
+    : [];
   const jsonOut = path.resolve(argv.json);
   const htmlOut = path.resolve(argv.html);
 
@@ -66,7 +68,7 @@ async function main() {
 
     let analysis;
     if (JS_TS.has(ext)) {
-      analysis = analyzeAst(content, fp, threshold);
+      try { analysis = analyzeAst(content, fp, threshold); } catch { analysis = null; }
       if (!analysis) {
         process.stderr.write(`Warning: AST parse failed for ${fp}, falling back to regex\n`);
         analysis = analyzeRegex(content, language, threshold);
