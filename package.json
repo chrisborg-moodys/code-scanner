@@ -1,0 +1,17 @@
+{
+  "name": "code-scanner",
+  "version": "1.0.0",
+  "description": "CLI code quality scanner",
+  "bin": { "scan": "./bin/scan.js" },
+  "scripts": {
+    "test": "jest",
+    "test:watch": "jest --watch"
+  },
+  "dependencies": {
+    "@typescript-eslint/typescript-estree": "^7.0.0",
+    "minimist": "^1.2.8"
+  },
+  "devDependencies": {
+    "jest": "^29.0.0"
+  }
+}
