@@ -11,18 +11,22 @@ function scoreColor(s) {
 
 function fileId(p) { return p.replace(/[^a-zA-Z0-9]/g, '-'); }
 
+function escHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 function buildHtml(summary) {
   const { totals, byExtension, byDirectory, files } = summary;
   const topWorst = [...files].sort((a, b) => a.score - b.score).slice(0, 10);
   const topComplex = [...files].sort((a, b) => b.complexity.max - a.complexity.max).slice(0, 10);
 
   const extRows = Object.entries(byExtension).map(([ext, d]) =>
-    `<tr><td>${ext}</td><td>${d.files}</td><td>${d.linesOfCode}</td><td>${d.avgScore}</td></tr>`
+    `<tr><td>${escHtml(ext)}</td><td>${d.files}</td><td>${d.linesOfCode}</td><td>${d.avgScore}</td></tr>`
   ).join('');
 
   const fileRows = files.map(f => `
     <tr id="file-${fileId(f.path)}" data-score="${f.score}">
-      <td>${f.path}</td><td>${f.language}</td>
+      <td>${escHtml(f.path)}</td><td>${escHtml(f.language)}</td>
       <td>${f.lines.code}</td>
       <td>${f.complexity.max} / ${f.complexity.avg}</td>
       <td>${f.duplication.percentage}%</td>
@@ -34,19 +38,19 @@ function buildHtml(summary) {
   `).join('');
 
   const worstItems = topWorst.map(f =>
-    `<li><a href="#file-${fileId(f.path)}">${f.path}</a> — score <strong>${f.score}</strong></li>`
+    `<li><a href="#file-${fileId(f.path)}">${escHtml(f.path)}</a> — score <strong>${f.score}</strong></li>`
   ).join('');
 
   const complexItems = topComplex.map(f =>
-    `<li><a href="#file-${fileId(f.path)}">${f.path}</a> — max complexity <strong>${f.complexity.max}</strong></li>`
+    `<li><a href="#file-${fileId(f.path)}">${escHtml(f.path)}</a> — max complexity <strong>${f.complexity.max}</strong></li>`
   ).join('');
 
   const dirTree = Object.entries(byDirectory).map(([dir, d]) =>
-    `<details open><summary><strong>${dir}</strong> — ${d.files} file${d.files !== 1 ? 's' : ''}, score <span style="color:${scoreColor(d.score)}">${d.score}</span></summary></details>`
+    `<details open><summary><strong>${escHtml(dir)}</strong> — ${d.files} file${d.files !== 1 ? 's' : ''}, score <span style="color:${scoreColor(d.score)}">${d.score}</span></summary></details>`
   ).join('');
 
   const dupPairs = (summary.duplicatePairs || []).slice(0, 30).map(occ =>
-    `<li>${occ.map(o => `<code>${o.path}</code> lines ${o.startLine}–${o.endLine}`).join(' <em>↔</em> ')}</li>`
+    `<li>${occ.map(o => `<code>${escHtml(o.path)}</code> lines ${o.startLine}–${o.endLine}`).join(' <em>↔</em> ')}</li>`
   ).join('');
 
   return `<!DOCTYPE html>
@@ -80,7 +84,7 @@ function buildHtml(summary) {
 <body>
 <div class="header">
   <h1>Code Scanner Report</h1>
-  <p>${summary.rootDir} &mdash; ${summary.scannedAt}</p>
+  <p>${escHtml(summary.rootDir)} &mdash; ${summary.scannedAt}</p>
   <span class="score-badge">${totals.score} ${grade(totals.score)}</span>
 </div>
 
@@ -148,8 +152,8 @@ function sortTable(col) {
     return sortDir[col] ? cmp : -cmp;
   });
   rows.forEach(r => {
+    const next = r.nextElementSibling;  // capture BEFORE appendChild moves r
     tbody.appendChild(r);
-    const next = r.nextElementSibling;
     if (next && next.classList.contains('flagged-row')) tbody.appendChild(next);
   });
 }
