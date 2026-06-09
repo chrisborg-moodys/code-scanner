@@ -11,7 +11,7 @@ const COMPLEXITY_NODES = new Set([
 ]);
 
 function getFuncName(node) {
-  if (node.type === 'FunctionDeclaration' && node.id) return node.id.name;
+  if (node.id) return node.id.name;
   return '<anonymous>';
 }
 
