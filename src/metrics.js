@@ -21,6 +21,7 @@ function analyzeMetrics(content, language) {
   const lines = content.split('\n');
   let code = 0, comments = 0, blank = 0;
   let inBlock = false;
+  let pyBlockDelim = null;
   const lc = LINE_COMMENT[language];
   const bs = BLOCK_START[language];
   const be = BLOCK_END[language];
@@ -31,7 +32,12 @@ function analyzeMetrics(content, language) {
 
     if (inBlock) {
       comments++;
-      if (be && line.includes(be)) inBlock = false;
+      if (be && line.includes(be)) {
+        inBlock = false;
+      } else if (language === 'Python' && pyBlockDelim && line.includes(pyBlockDelim)) {
+        inBlock = false;
+        pyBlockDelim = null;
+      }
       continue;
     }
 
@@ -48,7 +54,10 @@ function analyzeMetrics(content, language) {
       const delim = line.startsWith('"""') ? '"""' : "'''";
       comments++;
       const closeIdx = line.indexOf(delim, 3);
-      if (closeIdx === -1) inBlock = true;
+      if (closeIdx === -1) {
+        inBlock = true;
+        pyBlockDelim = delim;
+      }
       continue;
     }
 

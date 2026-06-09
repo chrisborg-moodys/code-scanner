@@ -26,6 +26,14 @@ describe('Python', () => {
     expect(result.blank).toBe(1);
     expect(result.code).toBe(3);
   });
+
+  test('handles multi-line Python docstring', () => {
+    const content = `def foo():\n    """\n    does stuff\n    """\n    return 1`;
+    const result = analyzeMetrics(content, 'Python');
+    expect(result.comments).toBe(3);
+    expect(result.code).toBe(2);
+    expect(result.blank).toBe(0);
+  });
 });
 
 describe('Unknown language', () => {
