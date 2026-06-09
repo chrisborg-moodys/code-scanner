@@ -6,7 +6,9 @@ const DEFAULT_SKIP = new Set([
 ]);
 
 async function walkDirectory(rootDir, options = {}) {
-  const skip = new Set([...DEFAULT_SKIP, ...(options.exclude || [])]);
+  rootDir = path.resolve(rootDir);
+  const excl = Array.isArray(options.exclude) ? options.exclude : [];
+  const skip = new Set([...DEFAULT_SKIP, ...excl]);
   const files = [];
 
   async function walk(dir) {

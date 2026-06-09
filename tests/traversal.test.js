@@ -41,4 +41,10 @@ describe('walkDirectory', () => {
   test('throws on missing directory', async () => {
     await expect(walkDirectory('/nonexistent/path')).rejects.toThrow();
   });
+
+  test('returns absolute paths even for relative input', async () => {
+    const relative = path.relative(process.cwd(), tmp);
+    const files = await walkDirectory(relative);
+    expect(files.every(f => path.isAbsolute(f))).toBe(true);
+  });
 });
